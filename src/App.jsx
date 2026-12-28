@@ -1,14 +1,18 @@
-import { RouterProvider } from "react-router-dom";
-import router from "./routes/router";
 import { Suspense } from "react";
-import PageLoader from "./components/PageLoader";
+import { RouterProvider } from "react-router-dom";
+import { ThemeProvider } from "@/app/providers/ThemeProvider";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { PageLoader } from "@/components/common/PageLoader";
+import router from "@/app/router/router";
 
-const App = () => {
+export default function App() {
   return (
-    <Suspense fallback={<PageLoader />}>
-      <RouterProvider router={router} />
-    </Suspense>
+    <ThemeProvider>
+      <MotionProvider>
+        <Suspense fallback={<PageLoader />}>
+          <RouterProvider router={router} />
+        </Suspense>
+      </MotionProvider>
+    </ThemeProvider>
   );
-};
-
-export default App;
+}

@@ -1,0 +1,48 @@
+---
+title: "Understanding the Node.js Event Loop & Microtasks"
+subtitle: "How libuv phases, timers, I/O callbacks, and Promise microtasks schedule asynchronous work in Node.js."
+slug: "nodejs-event-loop"
+description: "A practical reference to the Node.js event loop phases, process.nextTick, Promise microtasks, and avoiding event-loop starvation."
+publishedAt: "2026-11-28"
+category: "Backend Engineering"
+tags: ["Node.js", "JavaScript", "Concurrency", "Architecture"]
+coverImage: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80"
+featured: false
+published: true
+---
+
+Node.js runs JavaScript on a single main thread while offloading file system, DNS, and network I/O to the operating system and `libuv`'s thread pool. Understanding how callbacks re-enter the main thread prevents subtle ordering bugs and latency spikes under load.
+
+## Event Loop Phases
+
+Each tick of the `libuv` event loop processes phases in a fixed order:
+
+1. **Timers**: Executes `setTimeout` and `setInterval` callbacks whose threshold has elapsed.
+2. **Pending Callbacks**: Executes I/O callbacks deferred to the next loop iteration.
+3. **Poll**: Retrieves new I/O events and executes I/O-related callbacks (incoming HTTP requests, database socket reads).
+4. **Check**: Executes `setImmediate()` callbacks.
+5. **Close Callbacks**: Handles `socket.on('close', ...)` cleanup.
+
+## Where Microtasks Run
+
+`process.nextTick()` and resolved `Promise` callbacks (`then`, `catch`, `finally`, `await` continuations) are **not** `libuv` phases. They live in microtask queues that drain **between every phase** before the loop advances.
+
+```javascript
+console.log("1. sync start");
+
+setTimeout(() => console.log("4. timer"), 0);
+
+Promise.resolve().then(() => console.log("3. promise microtask"));
+
+process.nextTick(() => console.log("2. nextTick"));
+```
+
+<Callout type="warning" title="Avoid microtask starvation">
+  Recursively scheduling <code>process.nextTick()</code> or resolved Promises inside a microtask prevents the event loop from ever reaching the Poll phase, starving incoming HTTP requests.
+</Callout>
+
+## Practical Takeaways for Express & Socket.IO APIs
+
+- Never run synchronous CPU-heavy work (large JSON parsing, synchronous crypto, or image resizing) on the main request thread.
+- Prefer async `crypto` / `bcrypt` APIs or offload heavy computation to Worker Threads.
+- Monitor event loop lag in production so slow handlers are caught early.

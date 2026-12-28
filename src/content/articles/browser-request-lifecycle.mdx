@@ -1,0 +1,94 @@
+---
+title: "What Happens When You Type a URL in the Browser"
+subtitle: "From DNS resolution and TCP/TLS handshakes to HTTP parsing, DOM construction, and the critical rendering path."
+slug: "browser-request-lifecycle"
+description: "A structured walkthrough of how a browser resolves a domain, establishes a secure connection, fetches HTML, and paints pixels on screen."
+publishedAt: "2026-12-10"
+updatedAt: "2026-12-18"
+category: "Web Fundamentals"
+tags: ["Networking", "HTTP", "Browser", "Performance"]
+coverImage: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80"
+featured: true
+published: true
+---
+
+Every web request starts with a simple action—entering a URL or clicking a link—and triggers a coordinated pipeline across DNS resolvers, kernel sockets, TLS negotiation, and the browser's rendering engine. Understanding each stage makes debugging latency, caching, and layout shifts far more predictable.
+
+<Callout type="note" title="Scope of this guide">
+  This walkthrough focuses on modern HTTPS requests over HTTP/2 and HTTP/3 in Chromium-based and Gecko browsers.
+</Callout>
+
+## 1. URL Parsing & Cache Lookup
+
+Before touching the network, the browser parses the input to determine whether it is a search query or a valid URL, extracts the scheme (`https`), host, port (`443`), and path, and checks its local caches:
+
+- **Service Worker**: If a Service Worker is registered for the scope, its `fetch` event handler intercepts the request first.
+- **HTTP Memory & Disk Cache**: If a fresh cached response exists (`Cache-Control: max-age`), the browser can satisfy the request immediately without a network round-trip.
+
+> A fast network request is good; an eliminated network request is better.
+
+## 2. DNS Resolution
+
+If no cached IP address is available, the browser queries the OS resolver, which checks `/etc/hosts` (or the Windows hosts file) and the local DNS cache before contacting a recursive resolver (such as your ISP or `1.1.1.1` / `8.8.8.8`).
+
+| Stage | Typical Role | Cached By |
+| :--- | :--- | :--- |
+| Browser & OS Cache | Immediate local lookup | Browser / OS |
+| Recursive Resolver | Queries root, TLD, and authoritative NS | Resolver TTL |
+| Authoritative Nameserver | Returns final `A` / `AAAA` / `CNAME` record | Origin DNS |
+
+## 3. TCP & TLS Handshake
+
+With the server's IP address in hand, the browser opens a socket connection:
+
+1. **TCP 3-Way Handshake**: `SYN` -> `SYN-ACK` -> `ACK` establishes a reliable byte stream (1 RTT).
+2. **TLS 1.3 Negotiation**: Verifies the server certificate chain, negotiates cipher suites, and derives symmetric session keys—typically completing in 1 RTT (or 0-RTT on resumed sessions).
+
+<Callout type="tip" title="Why preconnect matters">
+  Adding <code>&lt;link rel="preconnect" href="https://fonts.googleapis.com" /&gt;</code> lets the browser complete DNS, TCP, and TLS ahead of time for critical third-party origins.
+</Callout>
+
+## 4. Sending the HTTP Request
+
+Once the encrypted channel is ready, the browser sends an HTTP request with method, path, and headers:
+
+```http
+GET /articles/browser-request-lifecycle HTTP/2
+Host: balakumaran-k.web.app
+Accept: text/html,application/xhtml+xml
+Accept-Encoding: gzip, deflate, br
+```
+
+If the server responds with `200 OK` and `Content-Type: text/html`, the browser begins streaming bytes into its HTML parser without waiting for the entire payload to finish downloading.
+
+## 5. The Critical Rendering Path
+
+As HTML tokens arrive, the rendering engine executes a predictable sequence:
+
+```javascript
+// Simplified mental model of the browser's rendering pipeline
+const pipeline = [
+  "HTML Bytes -> Tokens -> DOM Tree",
+  "CSS Bytes  -> Tokens -> CSSOM Tree",
+  "DOM + CSSOM -> Render Tree (visible nodes only)",
+  "Layout     -> Compute exact geometry (x, y, width, height)",
+  "Paint      -> Rasterize layers & composite onto GPU",
+];
+```
+
+### Render-Blocking Resources
+
+- **CSS is render-blocking**: The browser delays first paint until the CSSOM is ready so users don't see unstyled content flash.
+- **Synchronous `<script>` is parser-blocking**: Use `defer` or `type="module"` so script downloads happen in parallel and execute after HTML parsing completes.
+
+<Figure
+  src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80"
+  alt="Code editor showing structured web application source code"
+  caption="Keeping scripts deferred and stylesheets lean directly shortens the critical rendering path."
+/>
+
+## 6. Key Takeaways for Frontend Engineers
+
+- Minimize DNS + TLS handshakes by consolidating origins and using `preconnect` only for critical domains.
+- Keep above-the-fold CSS small and defer non-critical JavaScript.
+- Reserve explicit `width`, `height`, or `aspect-ratio` on images so the **Layout** step never shifts after initial paint.

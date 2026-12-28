@@ -1,22 +1,49 @@
 import path from "path";
+import { fileURLToPath } from "url";
+import mdx from "@mdx-js/rollup";
 import react from "@vitejs/plugin-react";
+import rehypeSlug from "rehype-slug";
+import remarkFrontmatter from "remark-frontmatter";
+import remarkGfm from "remark-gfm";
+import remarkMdxFrontmatter from "remark-mdx-frontmatter";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-// https://vite.dev/config/
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const mdxPlugin = mdx({
+  remarkPlugins: [
+    remarkFrontmatter,
+    [remarkMdxFrontmatter, { name: "frontmatter" }],
+    remarkGfm,
+  ],
+  rehypePlugins: [rehypeSlug],
+});
+
 export default defineConfig({
   plugins: [
-    react(),
+    {
+      ...mdxPlugin,
+      enforce: "pre",
+      transform(code, id) {
+        if (id.includes("?raw")) return null;
+        return mdxPlugin.transform.call(this, code, id);
+      },
+    },
+    react({ include: /\.(jsx|js|mdx|md|tsx|ts)$/ }),
     VitePWA({
       registerType: "autoUpdate",
+      devOptions: {
+        enabled: true,
+      },
       includeAssets: ["pwa-192.png", "pwa-512.png", "offline.html"],
       manifest: {
-        name: "Balakumaran K | Portfolio",
-        short_name: "BK Portfolio",
+        name: "Balakumaran K | Full-Stack Engineer",
+        short_name: "Balakumaran",
         description:
-          "Full-Stack MERN Developer from Ariyalur, India. Building scalable React apps, REST APIs, and MongoDB backends.",
-        theme_color: "#0f172a",
-        background_color: "#0f172a",
+          "Full-Stack MERN Engineer building reliable web applications, REST APIs, and real-time systems.",
+        theme_color: "#0E1012",
+        background_color: "#0E1012",
         display: "standalone",
         orientation: "portrait",
         scope: "/",
@@ -42,30 +69,20 @@ export default defineConfig({
           },
         ],
         categories: ["portfolio", "developer", "technology"],
-        screenshots: [
-          {
-            src: "/og-preview.png",
-            sizes: "1200x630",
-            type: "image/png",
-            form_factor: "wide",
-            label: "Portfolio Homepage",
-          },
-        ],
       },
       workbox: {
-        // Precache core built assets (skip large images handled by runtime cache)
         globPatterns: ["**/*.{js,css,html,ico,woff2,woff}", "**/*.png"],
         globIgnores: ["**/campuslink*.png"],
-        // Raise limit to accommodate larger assets (default is 2MB)
-        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024, // 6 MB
-        // Skip waiting so new SW activates immediately
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         skipWaiting: true,
         clientsClaim: true,
-        // Offline fallback for navigation requests
         navigateFallback: "/offline.html",
-        navigateFallbackDenylist: [/^\/api/, /\.pdf$/, /^https:\/\/drive\.google\.com/],
+        navigateFallbackDenylist: [
+          /^\/api/,
+          /\.pdf$/,
+          /^https:\/\/drive\.google\.com/,
+        ],
         runtimeCaching: [
-          // Google Fonts — cache-first, long TTL
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: "CacheFirst",
@@ -73,7 +90,7 @@ export default defineConfig({
               cacheName: "google-fonts-cache",
               expiration: {
                 maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365, // 1 year
+                maxAgeSeconds: 60 * 60 * 24 * 365,
               },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -90,22 +107,10 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
             },
           },
-          // Firebase / API — network-first, always fresh
-          {
-            urlPattern: /^https:\/\/firestore\.googleapis\.com\/.*/i,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "firebase-cache",
-              networkTimeoutSeconds: 10,
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          // EmailJS — network-only (don't cache POST requests)
           {
             urlPattern: /^https:\/\/api\.emailjs\.com\/.*/i,
             handler: "NetworkOnly",
           },
-          // Images — stale-while-revalidate for fast loads
           {
             urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/i,
             handler: "StaleWhileRevalidate",
@@ -113,7 +118,7 @@ export default defineConfig({
               cacheName: "images-cache",
               expiration: {
                 maxEntries: 60,
-                maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
+                maxAgeSeconds: 60 * 60 * 24 * 30,
               },
             },
           },
@@ -122,11 +127,12 @@ export default defineConfig({
     }),
   ],
   build: {
-    chunkSizeWarningLimit: 500,
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: ["react", "react-dom"],
+          vendor: ["react", "react-dom", "react-router-dom"],
+          motion: ["framer-motion"],
         },
       },
     },
