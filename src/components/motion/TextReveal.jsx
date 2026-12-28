@@ -17,11 +17,6 @@ export function TextReveal({
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const vars = {
-        opacity: 0,
-        y: 18,
-        clipPath: "inset(0 0 100% 0)",
-      };
       const toVars = {
         opacity: 1,
         y: 0,
@@ -29,18 +24,23 @@ export function TextReveal({
         duration: 0.65,
         delay,
         ease: "power3.out",
-        clearProps: "clipPath,transform",
+        clearProps: "clipPath,transform,opacity",
       };
 
       if (!immediate) {
         toVars.scrollTrigger = {
           trigger: el,
-          start: "top 88%",
+          start: "top 90%",
           once: true,
+          fastScrollEnd: true,
         };
       }
 
-      gsap.fromTo(el, vars, toVars);
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 18, clipPath: "inset(0 0 100% 0)" },
+        toVars
+      );
     });
 
     return () => mm.revert();

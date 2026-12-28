@@ -28,8 +28,10 @@
   --accent-hover: #d3f75c;
   --accent-ink: #0e1012;
   --accent-text: #c6f432;
-  --accent-soft: rgba(198, 244, 50, 0.12);
+  --accent-soft: rgba(198, 244, 50, 0.14);
   --accent-border: rgba(198, 244, 50, 0.32);
+  --marker: #d6a72d;
+  --marker-soft: rgba(214, 167, 45, 0.24);
 
   /* ── Semantic ──────────────────────────────────────────── */
   --success: #4ade80;
@@ -114,6 +116,8 @@
   --accent-text: #3d5a00;
   --accent-soft: rgba(198, 244, 50, 0.28);
   --accent-border: rgba(61, 90, 0, 0.28);
+  --marker: #d6a72d;
+  --marker-soft: rgba(214, 167, 45, 0.34);
 
   --success: #15803d;
   --warning: #b45309;

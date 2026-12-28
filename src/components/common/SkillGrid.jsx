@@ -7,7 +7,6 @@ import {
   FaGitAlt,
   FaGithub,
   FaFire,
-  FaFlask,
   FaPython,
 } from "react-icons/fa";
 import {
@@ -46,7 +45,7 @@ const ICON_MAP = {
   socketio: <SiSocketdotio />,
   rest: <TbApi />,
   python: <FaPython />,
-  flask: <FaFlask />,
+  flaskApi: <TbApi />,
   mongodb: <SiMongodb />,
   mysql: <SiMysql />,
   firebase: <FaFire />,

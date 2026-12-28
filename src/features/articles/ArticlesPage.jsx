@@ -1,6 +1,10 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { FaMagnifyingGlass, FaArrowRight } from "react-icons/fa6";
+import {
+  FaMagnifyingGlass,
+  FaArrowRight,
+  FaArrowUpRightFromSquare,
+} from "react-icons/fa6";
 import {
   publishedArticles,
   featuredArticle,
@@ -19,6 +23,26 @@ function formatDate(iso) {
     month: "short",
     day: "numeric",
   });
+}
+
+function ArticleWrapper({ article, className, children }) {
+  if (article.source === "external") {
+    return (
+      <a
+        href={article.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+      >
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link to={article.url} className={className}>
+      {children}
+    </Link>
+  );
 }
 
 export default function ArticlesPage() {
@@ -77,10 +101,7 @@ export default function ArticlesPage() {
         </header>
 
         {showFeatured && (
-          <Link
-            to={`/articles/${featuredArticle.slug}`}
-            className="art-featured"
-          >
+          <ArticleWrapper article={featuredArticle} className="art-featured">
             {featuredArticle.coverImage && (
               <ParallaxImage
                 src={featuredArticle.coverImage}
@@ -95,17 +116,31 @@ export default function ArticlesPage() {
                 <span className="art-featured__badge">Featured</span>
                 <span>{featuredArticle.category}</span>
                 <span>{formatDate(featuredArticle.publishedAt)}</span>
-                <span>{featuredArticle.readingTime} min read</span>
+                {featuredArticle.platform && (
+                  <span>{featuredArticle.platform}</span>
+                )}
+                {featuredArticle.readingTime && (
+                  <span>{featuredArticle.readingTime} min read</span>
+                )}
               </div>
               <h2 className="art-featured__title">{featuredArticle.title}</h2>
               <p className="art-featured__desc">
                 {featuredArticle.description}
               </p>
               <span className="ed-link">
-                Read article <FaArrowRight aria-hidden="true" />
+                {featuredArticle.source === "external" ? (
+                  <>
+                    Read on {featuredArticle.platform}{" "}
+                    <FaArrowUpRightFromSquare aria-hidden="true" />
+                  </>
+                ) : (
+                  <>
+                    Read article <FaArrowRight aria-hidden="true" />
+                  </>
+                )}
               </span>
             </div>
-          </Link>
+          </ArticleWrapper>
         )}
 
         <div className="art-toolbar">
@@ -186,16 +221,24 @@ export default function ArticlesPage() {
         ) : (
           <div className="art-list">
             {filteredArticles.map((article) => (
-              <Link
+              <ArticleWrapper
                 key={article.slug}
-                to={`/articles/${article.slug}`}
+                article={article}
                 className="art-row"
               >
                 <span className="art-row__date">
                   {formatDate(article.publishedAt)}
                 </span>
                 <div>
-                  <h2 className="art-row__title">{article.title}</h2>
+                  <h2 className="art-row__title">
+                    {article.title}{" "}
+                    {article.source === "external" && (
+                      <FaArrowUpRightFromSquare
+                        aria-hidden="true"
+                        style={{ fontSize: "0.75em", verticalAlign: "baseline" }}
+                      />
+                    )}
+                  </h2>
                   <p className="art-row__desc">{article.description}</p>
                   {article.tags.length > 0 && (
                     <div className="art-row__tags">
@@ -206,9 +249,13 @@ export default function ArticlesPage() {
                   )}
                 </div>
                 <span className="art-row__side">
-                  {article.category} · {article.readingTime} min read
+                  {article.category}
+                  {article.platform ? ` · ${article.platform}` : ""}
+                  {article.readingTime
+                    ? ` · ${article.readingTime} min read`
+                    : ""}
                 </span>
-              </Link>
+              </ArticleWrapper>
             ))}
           </div>
         )}

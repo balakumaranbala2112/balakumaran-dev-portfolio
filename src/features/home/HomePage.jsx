@@ -1,10 +1,10 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaArrowRight,
   FaGithub,
   FaLinkedinIn,
   FaEnvelope,
-  FaArrowUpRightFromSquare,
 } from "react-icons/fa6";
 import { HiDocumentDownload } from "react-icons/hi";
 import portraitImg from "@/assets/images/profile/profile-about.webp";
@@ -15,7 +15,9 @@ import { Button } from "@/components/ui";
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { ScrollTextHighlight } from "@/components/motion/ScrollTextHighlight";
-import { ProjectRevealGroup } from "@/components/motion/ProjectRevealGroup";
+import { MarkerCircle } from "@/components/motion/MarkerCircle";
+import { PinnedProjectStack } from "./PinnedProjectStack";
+import { ProjectQuickViewModal } from "@/features/projects/ProjectQuickViewModal";
 import { GitHubActivity } from "@/features/github/GitHubActivity";
 import { SEO } from "@/components/common/SEO";
 import "./Home.css";
@@ -35,6 +37,7 @@ function formatDate(iso) {
 }
 
 export default function HomePage() {
+  const [quickViewProject, setQuickViewProject] = useState(null);
   const latestArticles = publishedArticles.slice(0, 3);
 
   return (
@@ -57,10 +60,18 @@ export default function HomePage() {
               <TextReveal as="h1" immediate className="home-hero__title">
                 {PROFILE.name}
                 <br />
-                Full-Stack Engineer.
+                <MarkerCircle immediate delay={0.35}>
+                  Full-Stack
+                </MarkerCircle>{" "}
+                Engineer.
               </TextReveal>
 
-              <TextReveal as="p" immediate delay={0.08} className="home-hero__lead">
+              <TextReveal
+                as="p"
+                immediate
+                delay={0.08}
+                className="home-hero__lead"
+              >
                 {PROFILE.bio}
               </TextReveal>
 
@@ -111,7 +122,7 @@ export default function HomePage() {
                 height="600"
                 fetchPriority="high"
                 loading="eager"
-                shift={7}
+                shift={8}
                 objectPosition="center top"
                 className="home-hero__portrait-frame"
               />
@@ -124,110 +135,32 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. Short Introduction with Scroll-Linked Highlight */}
+      {/* 2. Below-Hero Editorial Introduction */}
       <section className="home-intro" aria-label="Introduction">
         <div className="container">
           <div className="home-intro__inner">
             <p className="home-intro__statement">
-              <ScrollTextHighlight>
-                I build scalable and maintainable web applications where clean API
-                contracts, predictable state, and real-world security come first.
+              <ScrollTextHighlight variant="yellow">
+                I build full-stack web applications where clean API contracts,{" "}
+                <MarkerCircle>predictable</MarkerCircle> state, and real-world
+                security come first.
               </ScrollTextHighlight>
             </p>
             <p className="home-intro__sub">
-              Every project is structured around clear data ownership—database-persisted
-              state, verified authentication flows, and interfaces that remain
-              responsive across devices.
+              From database-persisted shopping carts and HMAC webhook
+              verification in MarketFlow to Socket.IO room eviction in Talkative
+              and ML-assisted risk scoring in FraudShield, every system is
+              built around clear data ownership.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 3. Featured Projects */}
-      <section className="section" aria-label="Featured projects">
-        <div className="container">
-          <div className="ed-head">
-            <div>
-              <TextReveal as="h2" className="ed-head__title">
-                Selected Work
-              </TextReveal>
-              <p className="ed-head__sub">
-                Full-stack applications and real-time systems built with React,
-                Node.js, Express, MongoDB, and Python.
-              </p>
-            </div>
-            <Button to="/projects" variant="secondary">
-              All Projects <FaArrowRight aria-hidden="true" />
-            </Button>
-          </div>
-
-          <ProjectRevealGroup className="featured-list">
-            {featuredProjects.map((project, idx) => (
-              <article
-                key={project.slug}
-                className="featured-row js-reveal-item"
-              >
-                <Link
-                  to={`/projects/${project.slug}`}
-                  className="featured-row__media"
-                  aria-label={`View ${project.name} case study`}
-                >
-                  <ParallaxImage
-                    src={project.coverImage}
-                    alt={`${project.name} preview`}
-                    shift={6}
-                  />
-                </Link>
-
-                <div className="featured-row__content">
-                  <div className="featured-row__meta">
-                    <span>{String(idx + 1).padStart(2, "0")}</span>
-                    <span>{project.category}</span>
-                    <span>{project.period}</span>
-                  </div>
-
-                  <h3 className="featured-row__title">
-                    <Link to={`/projects/${project.slug}`}>{project.name}</Link>
-                  </h3>
-
-                  <p className="featured-row__desc">{project.subtitle}</p>
-
-                  <div className="featured-row__stack">
-                    {project.stack.slice(0, 6).join(" · ")}
-                  </div>
-
-                  <div className="featured-row__actions">
-                    <Link to={`/projects/${project.slug}`} className="ed-link">
-                      Read Case Study <FaArrowRight aria-hidden="true" />
-                    </Link>
-                    {project.repoUrl && (
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ed-link ed-link--muted"
-                      >
-                        <FaGithub aria-hidden="true" /> GitHub
-                      </a>
-                    )}
-                    {project.liveUrl && (
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ed-link ed-link--muted"
-                      >
-                        Live Demo{" "}
-                        <FaArrowUpRightFromSquare aria-hidden="true" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </ProjectRevealGroup>
-        </div>
-      </section>
+      {/* 3. Pinned Stacked Project Showcase */}
+      <PinnedProjectStack
+        projects={featuredProjects}
+        onQuickView={setQuickViewProject}
+      />
 
       {/* 4. GitHub Activity */}
       <GitHubActivity />
@@ -252,26 +185,50 @@ export default function HomePage() {
             </div>
 
             <div className="home-articles-list">
-              {latestArticles.map((article) => (
-                <Link
-                  key={article.slug}
-                  to={`/articles/${article.slug}`}
-                  className="home-article-row"
-                >
-                  <span className="home-article-row__date">
-                    {formatDate(article.publishedAt)}
-                  </span>
-                  <div>
-                    <h3 className="home-article-row__title">{article.title}</h3>
-                    <p className="home-article-row__desc">
-                      {article.description}
-                    </p>
-                  </div>
-                  <span className="home-article-row__meta">
-                    {article.category} · {article.readingTime} min
-                  </span>
-                </Link>
-              ))}
+              {latestArticles.map((article) => {
+                const content = (
+                  <>
+                    <span className="home-article-row__date">
+                      {formatDate(article.publishedAt)}
+                    </span>
+                    <div>
+                      <h3 className="home-article-row__title">
+                        {article.title}
+                      </h3>
+                      <p className="home-article-row__desc">
+                        {article.description}
+                      </p>
+                    </div>
+                    <span className="home-article-row__meta">
+                      {article.category}
+                      {article.platform ? ` · ${article.platform}` : ""}
+                      {article.readingTime
+                        ? ` · ${article.readingTime} min`
+                        : ""}
+                    </span>
+                  </>
+                );
+
+                return article.source === "external" ? (
+                  <a
+                    key={article.slug}
+                    href={article.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="home-article-row"
+                  >
+                    {content}
+                  </a>
+                ) : (
+                  <Link
+                    key={article.slug}
+                    to={article.url}
+                    className="home-article-row"
+                  >
+                    {content}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -305,6 +262,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <ProjectQuickViewModal
+        project={quickViewProject}
+        onClose={() => setQuickViewProject(null)}
+      />
     </main>
   );
 }
