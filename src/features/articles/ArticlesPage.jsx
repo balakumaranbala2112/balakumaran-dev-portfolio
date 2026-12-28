@@ -117,28 +117,28 @@ export default function ArticlesPage() {
 
         <div className="art-toolbar">
           <div className="art-toolbar__top">
-            <div className="art-search">
-              <FaMagnifyingGlass className="art-search__icon" aria-hidden="true" />
+            <div className="ui-search">
+              <FaMagnifyingGlass className="ui-search__icon" aria-hidden="true" />
               <label htmlFor="article-search" className="sr-only">
                 Search articles
               </label>
               <input
                 id="article-search"
                 type="search"
-                className="art-search__input"
+                className="ui-search__input"
                 placeholder="Search articles by title, topic, or tag…"
                 value={query}
                 onChange={(e) => updateParam("q", e.target.value)}
               />
             </div>
 
-            <div className="art-pills" role="group" aria-label="Filter by category">
+            <div className="ui-filter-pills" role="group" aria-label="Filter by category">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
-                  className={`art-pill ${
-                    activeCategory === cat ? "art-pill--active" : ""
+                  className={`ui-filter-pill ${
+                    activeCategory === cat ? "ui-filter-pill--active" : ""
                   }`}
                   onClick={() => updateParam("category", cat)}
                 >
@@ -149,13 +149,13 @@ export default function ArticlesPage() {
           </div>
 
           {tags.length > 0 && (
-            <div className="art-pills" role="group" aria-label="Filter by tag">
+            <div className="ui-filter-pills" role="group" aria-label="Filter by tag">
               {tags.map((tag) => (
                 <button
                   key={tag}
                   type="button"
-                  className={`art-pill ${
-                    activeTag === tag ? "art-pill--active" : ""
+                  className={`ui-filter-pill ${
+                    activeTag === tag ? "ui-filter-pill--active" : ""
                   }`}
                   onClick={() =>
                     updateParam("tag", activeTag === tag ? "" : tag)

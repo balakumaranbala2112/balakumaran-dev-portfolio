@@ -1,9 +1,9 @@
 import { HiDocumentDownload } from "react-icons/hi";
 import { FaArrowUpRightFromSquare } from "react-icons/fa6";
 import { PROFILE } from "@/data/profile";
-import { SKILL_CATEGORIES } from "@/data/skills";
 import { featuredProjects } from "@/content/projects";
 import { Badge, Button } from "@/components/ui";
+import { SkillGrid } from "@/components/common/SkillGrid";
 import { SEO } from "@/components/common/SEO";
 import "./Resume.css";
 
@@ -88,18 +88,7 @@ export default function ResumePage() {
 
           <section>
             <h3 className="res-section__title">TECHNICAL SKILLS</h3>
-            <div className="home-skills__grid">
-              {SKILL_CATEGORIES.map((group) => (
-                <div key={group.id} className="home-skill-col">
-                  <h4 className="home-skill-col__title">{group.title}</h4>
-                  <div className="home-skill-col__items">
-                    {group.items.map((item) => (
-                      <Badge key={item}>{item}</Badge>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <SkillGrid compact />
           </section>
 
           <section>

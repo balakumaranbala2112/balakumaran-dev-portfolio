@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   FaArrowRight,
   FaGithub,
@@ -10,12 +9,9 @@ import {
 import { HiDocumentDownload } from "react-icons/hi";
 import portraitImg from "@/assets/images/profile/profile-about.webp";
 import { PROFILE } from "@/data/profile";
-import { SKILL_CATEGORIES } from "@/data/skills";
 import { featuredProjects } from "@/content/projects";
 import { publishedArticles } from "@/content/articles";
 import { Badge, Button, SectionHeader } from "@/components/ui";
-import { Reveal } from "@/components/motion/Reveal";
-import { ScrollHighlight } from "@/components/motion/ScrollHighlight";
 import { GitHubActivity } from "@/features/github/GitHubActivity";
 import { SEO } from "@/components/common/SEO";
 import "./Home.css";
@@ -27,7 +23,6 @@ const SOCIAL_ICONS = {
 };
 
 export default function HomePage() {
-  const shouldReduceMotion = useReducedMotion();
   const latestArticles = publishedArticles.slice(0, 2);
 
   return (
@@ -37,15 +32,11 @@ export default function HomePage() {
         description={PROFILE.headline}
       />
 
-      {/* 1. Hero */}
+      {/* 1. Hero Section */}
       <section className="home-hero">
         <div className="container">
           <div className="home-hero__grid">
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <div>
               <div className="home-hero__status">
                 <span className="home-hero__status-dot" aria-hidden="true" />
                 <span>{PROFILE.availability.status}</span>
@@ -96,14 +87,9 @@ export default function HomePage() {
                   </a>
                 ))}
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              className="home-hero__portrait-wrap"
-              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <div>
               <div className="home-hero__portrait">
                 <img
                   src={portraitImg}
@@ -117,24 +103,21 @@ export default function HomePage() {
                 <span>MERN · WebSockets · REST APIs</span>
                 <span>B.E. CSE (2021–2025)</span>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Engineering Philosophy (ScrollHighlight) */}
-      <section className="section home-philosophy" aria-label="Engineering philosophy">
+      {/* 2. Short Introduction */}
+      <section className="home-intro" aria-label="Introduction">
         <div className="container">
-          <div className="home-philosophy__inner">
-            <span className="home-philosophy__kicker">Engineering Philosophy</span>
-            <p className="home-philosophy__statement">
-              <ScrollHighlight>
-                I build scalable and maintainable web applications where clean API
-                contracts, predictable state, and real-world security come before
-                visual noise.
-              </ScrollHighlight>
+          <div className="home-intro__inner">
+            <span className="home-intro__kicker">Engineering Approach</span>
+            <p className="home-intro__statement">
+              I build scalable and maintainable web applications where clean API
+              contracts, predictable state, and real-world security come first.
             </p>
-            <p className="home-philosophy__sub">
+            <p className="home-intro__sub">
               Every project is structured around clear data ownership—database-persisted
               state, verified authentication flows, and interfaces that remain
               responsive across devices.
@@ -143,8 +126,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. Selected Projects */}
-      <section className="section home-projects" aria-label="Selected projects">
+      {/* 3. Featured Projects */}
+      <section className="section" aria-label="Featured projects">
         <div className="container">
           <SectionHeader
             kicker="Selected Work"
@@ -157,120 +140,87 @@ export default function HomePage() {
             }
           />
 
-          <div className="home-projects__grid">
-            {featuredProjects.map((project, idx) => (
-              <Reveal key={project.slug} delay={idx * 0.05}>
-                <article
-                  className={`home-project-card ${
-                    idx === 0 ? "home-project-card--featured" : ""
-                  }`}
+          <div className="featured-projects-grid">
+            {featuredProjects.map((project) => (
+              <article key={project.slug} className="featured-project-card">
+                <Link
+                  to={`/projects/${project.slug}`}
+                  className="featured-project-card__media"
+                  aria-label={`View ${project.name} case study`}
                 >
-                  <Link
-                    to={`/projects/${project.slug}`}
-                    className="home-project-card__media"
-                    aria-label={`View ${project.name} case study`}
-                  >
-                    <img
-                      src={project.coverImage}
-                      alt={`${project.name} preview`}
-                      loading="lazy"
-                    />
-                  </Link>
+                  <img
+                    src={project.coverImage}
+                    alt={`${project.name} preview`}
+                    loading="lazy"
+                  />
+                </Link>
 
-                  <div className="home-project-card__body">
-                    <div>
-                      <div className="home-project-card__meta">
-                        <Badge variant="accent">{project.category}</Badge>
-                        <span>{project.period}</span>
-                      </div>
-                      <h3 className="home-project-card__title">
-                        <Link to={`/projects/${project.slug}`}>
-                          {project.name}
-                        </Link>
-                      </h3>
-                      <p className="home-project-card__desc">
-                        {project.subtitle}
-                      </p>
+                <div className="featured-project-card__body">
+                  <div>
+                    <div className="featured-project-card__meta">
+                      <Badge variant="accent">{project.category}</Badge>
+                      <span>{project.period}</span>
                     </div>
+                    <h3 className="featured-project-card__title">
+                      <Link to={`/projects/${project.slug}`}>
+                        {project.name}
+                      </Link>
+                    </h3>
+                    <p className="featured-project-card__desc">
+                      {project.subtitle}
+                    </p>
+                  </div>
 
-                    <div className="home-project-card__stack">
-                      {project.stack.slice(0, 5).map((tech) => (
-                        <Badge key={tech}>{tech}</Badge>
-                      ))}
-                    </div>
+                  <div className="featured-project-card__stack">
+                    {project.stack.slice(0, 5).map((tech) => (
+                      <Badge key={tech}>{tech}</Badge>
+                    ))}
+                  </div>
 
-                    <div className="home-project-card__links">
+                  <div className="featured-project-card__links">
+                    <Button
+                      to={`/projects/${project.slug}`}
+                      variant="secondary"
+                      size="sm"
+                    >
+                      Case Study <FaArrowRight aria-hidden="true" />
+                    </Button>
+                    {project.repoUrl && (
                       <Button
-                        to={`/projects/${project.slug}`}
-                        variant="secondary"
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="ghost"
                         size="sm"
                       >
-                        Case Study <FaArrowRight aria-hidden="true" />
+                        <FaGithub aria-hidden="true" /> GitHub
                       </Button>
-                      {project.repoUrl && (
-                        <Button
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          variant="ghost"
-                          size="sm"
-                        >
-                          <FaGithub aria-hidden="true" /> Source
-                        </Button>
-                      )}
-                      {project.liveUrl && (
-                        <Button
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          variant="ghost"
-                          size="sm"
-                        >
-                          Live <FaArrowUpRightFromSquare aria-hidden="true" />
-                        </Button>
-                      )}
-                    </div>
+                    )}
+                    {project.liveUrl && (
+                      <Button
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="ghost"
+                        size="sm"
+                      >
+                        Live Demo <FaArrowUpRightFromSquare aria-hidden="true" />
+                      </Button>
+                    )}
                   </div>
-                </article>
-              </Reveal>
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4. Technical Capabilities */}
-      <section className="section home-skills" aria-label="Technical capabilities">
-        <div className="container">
-          <SectionHeader
-            kicker="Capabilities"
-            title="Technical Stack"
-            subtitle="Core technologies I use to design, build, and deploy full-stack applications."
-          />
-
-          <div className="home-skills__grid">
-            {SKILL_CATEGORIES.map((group) => (
-              <div key={group.id} className="home-skill-col">
-                <div>
-                  <h3 className="home-skill-col__title">{group.title}</h3>
-                  <p className="home-skill-col__summary">{group.summary}</p>
-                </div>
-                <div className="home-skill-col__items">
-                  {group.items.map((item) => (
-                    <Badge key={item}>{item}</Badge>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. GitHub Activity */}
+      {/* 4. GitHub Activity */}
       <GitHubActivity />
 
-      {/* 6. Latest Articles */}
+      {/* 5. Latest Articles */}
       {latestArticles.length > 0 && (
-        <section className="section home-articles" aria-label="Latest technical articles">
+        <section className="section" aria-label="Latest technical articles">
           <div className="container">
             <SectionHeader
               kicker="Technical Writing"
@@ -283,25 +233,23 @@ export default function HomePage() {
               }
             />
 
-            <div className="home-articles__grid">
+            <div className="home-articles-grid">
               {latestArticles.map((article) => (
                 <Link
                   key={article.slug}
                   to={`/articles/${article.slug}`}
-                  className="art-card"
+                  className="home-article-card"
                 >
-                  <div className="art-card__body">
-                    <div className="art-card__meta">
-                      <span>{article.category}</span>
-                      <span>{article.readingTime} min read</span>
-                    </div>
-                    <h3 className="art-card__title">{article.title}</h3>
-                    <p className="art-card__desc">{article.description}</p>
-                    <div className="art-card__tags">
-                      {article.tags.slice(0, 3).map((tag) => (
-                        <Badge key={tag}>#{tag}</Badge>
-                      ))}
-                    </div>
+                  <div className="home-article-card__meta">
+                    <span>{article.category}</span>
+                    <span>{article.readingTime} min read</span>
+                  </div>
+                  <h3 className="home-article-card__title">{article.title}</h3>
+                  <p className="home-article-card__desc">{article.description}</p>
+                  <div className="home-article-card__tags">
+                    {article.tags.slice(0, 3).map((tag) => (
+                      <Badge key={tag}>#{tag}</Badge>
+                    ))}
                   </div>
                 </Link>
               ))}
@@ -310,8 +258,8 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 7. Contact CTA */}
-      <section className="section home-cta" aria-label="Contact call to action">
+      {/* 6. Contact Section */}
+      <section className="section" aria-label="Contact call to action">
         <div className="container">
           <div className="home-cta__box">
             <div>
