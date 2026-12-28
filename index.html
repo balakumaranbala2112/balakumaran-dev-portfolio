@@ -1,65 +1,73 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+  <!-- Prevent theme flash on initial paint (dark-first default) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+
   <!-- Favicon & Icons -->
   <link rel="icon" type="image/svg+xml" href="/balakumaran.svg" />
   <link rel="apple-touch-icon" href="/pwa-192.png" />
-  <link rel="mask-icon" href="/balakumaran.svg" color="#6366f1" />
+  <link rel="mask-icon" href="/balakumaran.svg" color="#C6F432" />
 
   <!-- PWA Manifest -->
   <link rel="manifest" href="/manifest.webmanifest" />
 
   <!-- Theme & Colors -->
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="msapplication-TileColor" content="#0f172a" />
+  <meta name="theme-color" content="#0E1012" />
+  <meta name="msapplication-TileColor" content="#0E1012" />
   <meta name="msapplication-TileImage" content="/pwa-192.png" />
 
   <!-- Mobile App Meta -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="BK Portfolio" />
+  <meta name="apple-mobile-web-app-title" content="Balakumaran K" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
 
   <!-- SEO -->
-  <title>Balakumaran K | Full-Stack MERN Developer</title>
+  <title>Balakumaran K | Full-Stack MERN Engineer</title>
   <meta
     name="description"
-    content="Balakumaran K — Full-Stack MERN Developer from Ariyalur, India. Building scalable React apps, REST APIs, and MongoDB backends. Open for internship & full-time roles."
+    content="Balakumaran K — Full-Stack MERN Engineer from Tamil Nadu, India. Building scalable React applications, REST APIs, and real-time WebSocket systems."
   />
-  <meta name="keywords" content="Balakumaran, MERN Developer, React Developer, Full Stack, Chennai, Portfolio" />
+  <meta name="keywords" content="Balakumaran K, MERN Developer, React Engineer, Node.js, Full-Stack Developer, Portfolio" />
   <meta name="author" content="Balakumaran K" />
 
-  <!-- Open Graph (LinkedIn, WhatsApp, Telegram previews) -->
+  <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Balakumaran K | Full-Stack MERN Developer" />
-  <meta property="og:description" content="Portfolio of Balakumaran K — building scalable React web apps and Node.js backends." />
+  <meta property="og:title" content="Balakumaran K | Full-Stack MERN Engineer" />
+  <meta property="og:description" content="Full-Stack MERN Engineer building reliable web applications, REST APIs, and real-time systems." />
   <meta property="og:url" content="https://balakumaran-k.web.app/" />
-  <meta property="og:image" content="/og-preview.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:site_name" content="Balakumaran K Portfolio" />
+  <meta property="og:site_name" content="Balakumaran K" />
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Balakumaran K | Full-Stack Developer" />
-  <meta name="twitter:description" content="MERN Stack Developer from Chennai. View my projects and blogs." />
-  <meta name="twitter:image" content="/og-preview.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Balakumaran K | Full-Stack MERN Engineer" />
+  <meta name="twitter:description" content="Full-Stack MERN Engineer building reliable web applications, REST APIs, and real-time systems." />
 </head>
 
 <body>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
-
 </html>
