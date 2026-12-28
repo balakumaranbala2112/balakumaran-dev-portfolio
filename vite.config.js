@@ -35,6 +35,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       devOptions: {
         enabled: true,
+        suppressWarnings: true,
       },
       includeAssets: ["pwa-192.png", "pwa-512.png", "offline.html"],
       manifest: {
