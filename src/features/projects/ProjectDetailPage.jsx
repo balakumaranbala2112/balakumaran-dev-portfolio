@@ -213,11 +213,11 @@ export default function ProjectDetailPage() {
           )}
 
           {(prev || next) && (
-            <nav className="art-adj-nav pd-section" aria-label="Project navigation">
+            <nav className="pd-adj-nav pd-section" aria-label="Project navigation">
               {prev ? (
-                <Link to={`/projects/${prev.slug}`} className="art-adj-card">
-                  <span className="art-adj-card__label">Previous Project</span>
-                  <span className="art-adj-card__title">{prev.name}</span>
+                <Link to={`/projects/${prev.slug}`} className="pd-adj-card">
+                  <span className="pd-adj-card__label">Previous Project</span>
+                  <span className="pd-adj-card__title">{prev.name}</span>
                 </Link>
               ) : (
                 <div />
@@ -225,11 +225,11 @@ export default function ProjectDetailPage() {
               {next && (
                 <Link
                   to={`/projects/${next.slug}`}
-                  className="art-adj-card"
+                  className="pd-adj-card"
                   style={{ textAlign: "right" }}
                 >
-                  <span className="art-adj-card__label">Next Project</span>
-                  <span className="art-adj-card__title">{next.name}</span>
+                  <span className="pd-adj-card__label">Next Project</span>
+                  <span className="pd-adj-card__title">{next.name}</span>
                 </Link>
               )}
             </nav>

@@ -14,7 +14,6 @@ import {
 import { mdxComponents } from "./mdxRegistry";
 import { Badge, Button } from "@/components/ui";
 import { SEO } from "@/components/common/SEO";
-import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import "./Articles.css";
 
 function formatDate(iso) {
@@ -99,7 +98,6 @@ export default function ArticleDetailPage() {
         title={`${article.title} | Balakumaran K`}
         description={article.description}
       />
-      <ScrollProgress />
 
       <div className="container">
         <Link to="/articles" className="art-detail__back">

@@ -1,18 +1,14 @@
 import portraitImg from "@/assets/images/profile/profile-about.webp";
 import { PROFILE } from "@/data/profile";
-import { SKILL_CATEGORIES } from "@/data/skills";
-import { Badge, Button, SectionHeader } from "@/components/ui";
-import { ScrollHighlight } from "@/components/motion/ScrollHighlight";
+import { Button, SectionHeader } from "@/components/ui";
+import { SkillGrid } from "@/components/common/SkillGrid";
 import { SEO } from "@/components/common/SEO";
 import "./About.css";
 
 export default function AboutPage() {
   return (
     <main id="main-content" className="about-page">
-      <SEO
-        title={`About | ${PROFILE.name}`}
-        description={PROFILE.bio}
-      />
+      <SEO title={`About | ${PROFILE.name}`} description={PROFILE.bio} />
 
       <div className="container">
         <section className="about-hero">
@@ -52,18 +48,18 @@ export default function AboutPage() {
         <section className="about-block" aria-label="Career direction">
           <span className="about-hero__kicker">Career Direction</span>
           <p className="about-statement">
-            <ScrollHighlight>
-              Looking to join an engineering team where I can contribute to production
-              React frontends, Node.js services, and real-time backend systems.
-            </ScrollHighlight>
+            Looking to join an engineering team where I can contribute to production
+            React frontends, Node.js services, and real-time backend systems.
           </p>
         </section>
 
+        <section className="about-block" aria-label="Technical skills">
+          <SectionHeader kicker="Skill Stack" title="Tools & Technologies" />
+          <SkillGrid />
+        </section>
+
         <section className="about-block" aria-label="Engineering interests">
-          <SectionHeader
-            kicker="Focus Areas"
-            title="Engineering Interests"
-          />
+          <SectionHeader kicker="Focus Areas" title="Engineering Interests" />
           <div className="about-cards">
             {PROFILE.interests.map((item) => (
               <div key={item.title} className="about-card">
@@ -84,25 +80,6 @@ export default function AboutPage() {
               <p style={{ marginBottom: 0, maxWidth: "65ch" }}>{edu.details}</p>
             </div>
           ))}
-        </section>
-
-        <section className="about-block" aria-label="Technical skills">
-          <SectionHeader kicker="Toolkit" title="Technical Skills" />
-          <div className="home-skills__grid">
-            {SKILL_CATEGORIES.map((group) => (
-              <div key={group.id} className="home-skill-col">
-                <div>
-                  <h3 className="home-skill-col__title">{group.title}</h3>
-                  <p className="home-skill-col__summary">{group.summary}</p>
-                </div>
-                <div className="home-skill-col__items">
-                  {group.items.map((item) => (
-                    <Badge key={item}>{item}</Badge>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
         </section>
       </div>
     </main>

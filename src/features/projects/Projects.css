@@ -5,7 +5,7 @@
 .pj-page,
 .pd-page {
   padding-top: calc(var(--nav-height) + var(--space-10));
-  padding-bottom: var(--space-24);
+  padding-bottom: var(--space-20);
 }
 
 .pj-header {
@@ -56,6 +56,117 @@
   gap: var(--space-6);
 }
 
+/* Dedicated Archive Project Card */
+.project-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.project-card:hover {
+  border-color: var(--border-strong);
+}
+
+.project-card__media {
+  aspect-ratio: 16 / 10;
+  background-color: var(--surface-elevated);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.project-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-card__body {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--space-4);
+}
+
+.project-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.project-card__title {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-2);
+}
+
+.project-card__desc {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-bottom: 0;
+}
+
+.project-card__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.project-card__links {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Pagination */
+.pj-pagination {
+  margin-top: var(--space-10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.pj-page-btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.pj-page-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.pj-page-btn--active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.pj-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Case Study Detail */
 .pd-back {
   display: inline-flex;
@@ -72,7 +183,7 @@
 }
 
 .pd-hero {
-  margin-bottom: var(--space-10);
+  margin-bottom: var(--space-8);
 }
 
 .pd-hero__title {
@@ -81,7 +192,7 @@
 }
 
 .pd-hero__sub {
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   max-width: 64ch;
   color: var(--text-secondary);
   margin-bottom: var(--space-6);
@@ -120,11 +231,11 @@
 
 .pd-cover {
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border);
   background-color: var(--surface);
-  margin-bottom: var(--space-12);
+  margin-bottom: var(--space-10);
 }
 
 .pd-cover img {
@@ -136,11 +247,11 @@
 .pd-sections {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-10);
 }
 
 .pd-section {
-  padding-top: var(--space-8);
+  padding-top: var(--space-6);
   border-top: 1px solid var(--border);
 }
 
@@ -183,7 +294,7 @@
 .pd-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6);
+  gap: var(--space-5);
 }
 
 .pd-shot {
@@ -223,12 +334,45 @@
   margin-bottom: 0;
 }
 
+.pd-adj-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.pd-adj-card {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.pd-adj-card:hover {
+  border-color: var(--border-strong);
+}
+
+.pd-adj-card__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.pd-adj-card__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text);
+}
+
 @media (max-width: 860px) {
   .pj-grid,
   .pd-meta-strip,
   .pd-arch-grid,
   .pd-two-col,
-  .pd-gallery {
+  .pd-gallery,
+  .pd-adj-nav {
     grid-template-columns: 1fr;
   }
 }
