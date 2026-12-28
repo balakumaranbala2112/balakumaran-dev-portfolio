@@ -34,8 +34,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       devOptions: {
-        enabled: true,
-        suppressWarnings: true,
+        enabled: false,
       },
       includeAssets: ["pwa-192.png", "pwa-512.png", "offline.html"],
       manifest: {

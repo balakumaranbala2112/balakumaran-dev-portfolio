@@ -2,7 +2,11 @@ import { useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import "./motion.css";
 
-export function ScrollTextHighlight({ children, className = "" }) {
+export function ScrollTextHighlight({
+  children,
+  variant = "yellow",
+  className = "",
+}) {
   const spanRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -21,7 +25,7 @@ export function ScrollTextHighlight({ children, className = "" }) {
             trigger: el,
             start: "top 84%",
             end: "bottom 50%",
-            scrub: 0.4,
+            scrub: 0.35,
             invalidateOnRefresh: true,
           },
         }
@@ -38,7 +42,7 @@ export function ScrollTextHighlight({ children, className = "" }) {
   return (
     <span
       ref={spanRef}
-      className={`scroll-highlight-text ${className}`.trim()}
+      className={`scroll-highlight-text scroll-highlight-text--${variant} ${className}`.trim()}
     >
       {children}
     </span>

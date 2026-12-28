@@ -1,6 +1,7 @@
 // src/content/articles/index.js
-// Automatically discovers all .mdx files in src/content/articles/.
-// To publish a new article: add <slug>.mdx with `published: true` in frontmatter.
+// Discovers local .mdx files in src/content/articles/ and merges them with externalArticles.js.
+
+import { EXTERNAL_ARTICLES } from "./externalArticles";
 
 const mdxModules = import.meta.glob("./*.mdx", { eager: true });
 const rawModules = import.meta.glob("./*.mdx", {
@@ -48,7 +49,8 @@ function extractHeadings(raw) {
   return headings;
 }
 
-const ALL_ARTICLES = Object.entries(mdxModules)
+const LOCAL_ARTICLES = Object.entries(mdxModules)
+  .filter(([path]) => !path.endsWith("_template.mdx"))
   .map(([path, mod]) => {
     const fm = mod.frontmatter || {};
     const filenameSlug = path.replace("./", "").replace(/\.mdx$/, "");
@@ -56,7 +58,10 @@ const ALL_ARTICLES = Object.entries(mdxModules)
     const raw = rawModules[path] || "";
 
     return {
+      source: "local",
       slug,
+      url: `/articles/${slug}`,
+      platform: null,
       title: fm.title || slug,
       subtitle: fm.subtitle || "",
       description: fm.description || "",
@@ -72,25 +77,53 @@ const ALL_ARTICLES = Object.entries(mdxModules)
       headings: extractHeadings(raw),
       Component: mod.default,
     };
-  })
-  .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+  });
 
-export const publishedArticles = ALL_ARTICLES.filter((a) => a.published);
+const NORMALIZED_EXTERNAL = EXTERNAL_ARTICLES.filter(
+  (item) => item && item.url && item.title
+).map((item, idx) => ({
+  source: "external",
+  slug: `external-${idx}-${slugifyHeading(item.title)}`,
+  url: item.url,
+  platform: item.platform || "External",
+  title: item.title,
+  subtitle: "",
+  description: item.description || "",
+  publishedAt: item.publishedAt || "2026-01-01",
+  updatedAt: null,
+  category: item.category || "Engineering",
+  tags: Array.isArray(item.tags) ? item.tags : [],
+  coverImage: item.coverImage || null,
+  featured: Boolean(item.featured),
+  published: item.published !== false,
+  author: "Balakumaran K",
+  readingTime: item.readingTime || null,
+  headings: [],
+  Component: null,
+}));
+
+export const publishedArticles = [...LOCAL_ARTICLES, ...NORMALIZED_EXTERNAL]
+  .filter((a) => a.published)
+  .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
 
 export const featuredArticle =
   publishedArticles.find((a) => a.featured) || publishedArticles[0] || null;
 
 export function getArticleBySlug(slug) {
-  return publishedArticles.find((a) => a.slug === slug) ?? null;
+  return (
+    LOCAL_ARTICLES.find((a) => a.published && a.slug === slug) ?? null
+  );
 }
 
 export function getAdjacentArticles(slug) {
-  const idx = publishedArticles.findIndex((a) => a.slug === slug);
+  const localPublished = LOCAL_ARTICLES.filter((a) => a.published).sort(
+    (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)
+  );
+  const idx = localPublished.findIndex((a) => a.slug === slug);
   if (idx === -1) return { prev: null, next: null };
   return {
-    prev: idx > 0 ? publishedArticles[idx - 1] : null,
-    next:
-      idx < publishedArticles.length - 1 ? publishedArticles[idx + 1] : null,
+    prev: idx > 0 ? localPublished[idx - 1] : null,
+    next: idx < localPublished.length - 1 ? localPublished[idx + 1] : null,
   };
 }
 
@@ -98,7 +131,7 @@ export function getRelatedArticles(slug, limit = 2) {
   const current = getArticleBySlug(slug);
   if (!current) return [];
   return publishedArticles
-    .filter((a) => a.slug !== slug)
+    .filter((a) => a.slug !== slug && a.source === "local")
     .map((a) => {
       const sharedTags = a.tags.filter((t) => current.tags.includes(t)).length;
       const sameCategory = a.category === current.category ? 2 : 0;

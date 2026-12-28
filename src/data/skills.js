@@ -110,7 +110,7 @@ export const SKILL_CATEGORIES = [
       },
       {
         name: "Flask API",
-        icon: "flask",
+        icon: "flaskApi",
         color: "var(--text)",
         url: "https://flask.palletsprojects.com/",
       },

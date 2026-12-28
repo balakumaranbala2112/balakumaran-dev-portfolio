@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import {
   FaMagnifyingGlass,
   FaArrowRight,
@@ -15,6 +15,7 @@ import { Button } from "@/components/ui";
 import { ParallaxImage } from "@/components/motion/ParallaxImage";
 import { TextReveal } from "@/components/motion/TextReveal";
 import { ProjectRevealGroup } from "@/components/motion/ProjectRevealGroup";
+import { ProjectQuickViewModal } from "./ProjectQuickViewModal";
 import { SEO } from "@/components/common/SEO";
 import "./Projects.css";
 
@@ -23,6 +24,7 @@ const PROJECTS_PER_PAGE = 4;
 export default function ProjectsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [currentPage, setCurrentPage] = useState(1);
+  const [quickViewProject, setQuickViewProject] = useState(null);
   const query = searchParams.get("q") || "";
   const category = searchParams.get("category") || "All";
 
@@ -72,7 +74,7 @@ export default function ProjectsPage() {
     <main id="main-content" className="pj-page">
       <SEO
         title="Projects | Balakumaran K"
-        description="Full-stack MERN applications, real-time WebSocket systems, and engineering case studies."
+        description="Full-stack MERN applications, real-time WebSocket systems, and engineering projects."
       />
 
       <div className="container">
@@ -82,8 +84,8 @@ export default function ProjectsPage() {
               Projects
             </TextReveal>
             <p className="pj-header__sub">
-              Case studies covering system architecture, API security, and
-              full-stack implementation details.
+              Full-stack applications and systems covering API design, real-time
+              messaging, and production web engineering.
             </p>
           </div>
           <span className="pj-count tabular-nums">
@@ -93,29 +95,21 @@ export default function ProjectsPage() {
 
         {showFeaturedBanner && (
           <section className="pj-featured" aria-label="Featured project">
-            <Link
-              to={`/projects/${primaryFeatured.slug}`}
-              className="pj-featured__media"
-              aria-label={`View ${primaryFeatured.name} case study`}
-            >
+            <div className="pj-featured__media">
               <ParallaxImage
                 src={primaryFeatured.coverImage}
                 alt={`${primaryFeatured.name} screenshot`}
                 loading="eager"
                 shift={6}
               />
-            </Link>
+            </div>
 
             <div>
               <div className="pj-featured__meta">
-                <span>Featured Case Study</span>
+                <span>Featured Project</span>
                 <span>{primaryFeatured.category}</span>
               </div>
-              <h2 className="pj-featured__title">
-                <Link to={`/projects/${primaryFeatured.slug}`}>
-                  {primaryFeatured.name}
-                </Link>
-              </h2>
+              <h2 className="pj-featured__title">{primaryFeatured.name}</h2>
               <p className="pj-featured__desc">{primaryFeatured.subtitle}</p>
               <div className="pj-featured__details">
                 <span>Role: {primaryFeatured.role}</span>
@@ -126,11 +120,11 @@ export default function ProjectsPage() {
               </div>
               <div className="pj-featured__actions">
                 <Button
-                  to={`/projects/${primaryFeatured.slug}`}
                   variant="primary"
                   size="md"
+                  onClick={() => setQuickViewProject(primaryFeatured)}
                 >
-                  Read Case Study <FaArrowRight aria-hidden="true" />
+                  Quick View <FaArrowRight aria-hidden="true" />
                 </Button>
                 {primaryFeatured.repoUrl && (
                   <a
@@ -231,25 +225,17 @@ export default function ProjectsPage() {
                       {indexNum}
                     </span>
 
-                    <Link
-                      to={`/projects/${project.slug}`}
-                      className="pj-entry__thumb"
-                      aria-label={`View ${project.name} case study`}
-                    >
+                    <div className="pj-entry__thumb">
                       <img
                         src={project.coverImage}
                         alt={`${project.name} thumbnail`}
                         loading="lazy"
                       />
-                    </Link>
+                    </div>
 
                     <div className="pj-entry__main">
                       <div className="pj-entry__title-row">
-                        <h2 className="pj-entry__title">
-                          <Link to={`/projects/${project.slug}`}>
-                            {project.name}
-                          </Link>
-                        </h2>
+                        <h2 className="pj-entry__title">{project.name}</h2>
                         <span className="pj-entry__cat">
                           {project.category} · {project.period}
                         </span>
@@ -261,12 +247,14 @@ export default function ProjectsPage() {
                     </div>
 
                     <div className="pj-entry__links">
-                      <Link
-                        to={`/projects/${project.slug}`}
+                      <button
+                        type="button"
                         className="ed-link"
+                        style={{ background: "none", border: 0, padding: 0 }}
+                        onClick={() => setQuickViewProject(project)}
                       >
-                        Case Study <FaArrowRight aria-hidden="true" />
-                      </Link>
+                        Quick View <FaArrowRight aria-hidden="true" />
+                      </button>
                       {project.repoUrl && (
                         <a
                           href={project.repoUrl}
@@ -333,6 +321,11 @@ export default function ProjectsPage() {
           </>
         )}
       </div>
+
+      <ProjectQuickViewModal
+        project={quickViewProject}
+        onClose={() => setQuickViewProject(null)}
+      />
     </main>
   );
 }
