@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   FaArrowLeft,
@@ -13,6 +13,7 @@ import {
 } from "@/content/articles";
 import { mdxComponents } from "./mdxRegistry";
 import { Badge, Button } from "@/components/ui";
+import { ReadingProgress } from "@/components/motion/ReadingProgress";
 import { SEO } from "@/components/common/SEO";
 import "./Articles.css";
 
@@ -27,6 +28,7 @@ function formatDate(iso) {
 export default function ArticleDetailPage() {
   const { slug } = useParams();
   const article = getArticleBySlug(slug);
+  const articleRef = useRef(null);
   const [activeId, setActiveId] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -54,7 +56,10 @@ export default function ArticleDetailPage() {
   if (!article) {
     return (
       <main id="main-content" className="art-detail">
-        <div className="container" style={{ textAlign: "center", paddingBlock: "4rem" }}>
+        <div
+          className="container"
+          style={{ textAlign: "center", paddingBlock: "4rem" }}
+        >
           <h1>Article not found</h1>
           <p>The requested article is unavailable or still in draft.</p>
           <Button to="/articles" variant="secondary">
@@ -80,7 +85,7 @@ export default function ArticleDetailPage() {
         });
         return;
       } catch {
-        // user cancelled or unsupported
+        // user cancelled
       }
     }
     try {
@@ -93,11 +98,12 @@ export default function ArticleDetailPage() {
   };
 
   return (
-    <main id="main-content" className="art-detail">
+    <main id="main-content" className="art-detail" ref={articleRef}>
       <SEO
         title={`${article.title} | Balakumaran K`}
         description={article.description}
       />
+      <ReadingProgress targetRef={articleRef} />
 
       <div className="container">
         <Link to="/articles" className="art-detail__back">
@@ -105,9 +111,7 @@ export default function ArticleDetailPage() {
         </Link>
 
         <header className="art-detail__header">
-          <div style={{ marginBottom: "var(--space-4)" }}>
-            <Badge variant="accent">{article.category}</Badge>
-          </div>
+          <span className="art-detail__cat">{article.category}</span>
           <h1 className="art-detail__title">{article.title}</h1>
           {article.subtitle && (
             <p className="art-detail__subtitle">{article.subtitle}</p>
@@ -118,7 +122,13 @@ export default function ArticleDetailPage() {
             {article.updatedAt && (
               <span>Updated {formatDate(article.updatedAt)}</span>
             )}
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+              }}
+            >
               <FaClock aria-hidden="true" /> {article.readingTime} min read
             </span>
           </div>
@@ -126,8 +136,25 @@ export default function ArticleDetailPage() {
 
         {article.coverImage && (
           <div className="art-detail__cover">
-            <img src={article.coverImage} alt={article.title} fetchPriority="high" />
+            <img
+              src={article.coverImage}
+              alt={article.title}
+              fetchPriority="high"
+            />
           </div>
+        )}
+
+        {article.headings.length > 0 && (
+          <details className="art-toc-mobile">
+            <summary>Table of contents ({article.headings.length})</summary>
+            <ul>
+              {article.headings.map((h) => (
+                <li key={h.id}>
+                  <a href={`#${h.id}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
 
         <div className="art-detail__layout">
@@ -136,7 +163,7 @@ export default function ArticleDetailPage() {
 
             <div className="art-detail__footer">
               <div className="art-share">
-                <div className="art-card__tags" style={{ marginTop: 0 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
                   {article.tags.map((tag) => (
                     <Badge key={tag}>#{tag}</Badge>
                   ))}
@@ -180,21 +207,21 @@ export default function ArticleDetailPage() {
               {related.length > 0 && (
                 <section aria-label="Related articles">
                   <h2 style={{ marginTop: 0 }}>Related Articles</h2>
-                  <div className="art-grid">
+                  <div className="art-list">
                     {related.map((rel) => (
                       <Link
                         key={rel.slug}
                         to={`/articles/${rel.slug}`}
-                        className="art-card"
+                        className="art-row"
+                        style={{ gridTemplateColumns: "1fr auto" }}
                       >
-                        <div className="art-card__body">
-                          <div className="art-card__meta">
-                            <span>{rel.category}</span>
-                            <span>{rel.readingTime} min read</span>
-                          </div>
-                          <h3 className="art-card__title">{rel.title}</h3>
-                          <p className="art-card__desc">{rel.description}</p>
+                        <div>
+                          <h3 className="art-row__title">{rel.title}</h3>
+                          <p className="art-row__desc">{rel.description}</p>
                         </div>
+                        <span className="art-row__side">
+                          {rel.readingTime} min read
+                        </span>
                       </Link>
                     ))}
                   </div>

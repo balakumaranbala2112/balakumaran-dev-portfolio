@@ -6,6 +6,8 @@ import {
 } from "react-icons/fa6";
 import { getProjectBySlug, getAdjacentProjects } from "@/content/projects";
 import { Badge, Button } from "@/components/ui";
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
+import { TextReveal } from "@/components/motion/TextReveal";
 import { SEO } from "@/components/common/SEO";
 import "./Projects.css";
 
@@ -52,7 +54,9 @@ export default function ProjectDetailPage() {
           <div style={{ marginBottom: "var(--space-3)" }}>
             <Badge variant="accent">{project.category}</Badge>
           </div>
-          <h1 className="pd-hero__title">{project.name}</h1>
+          <TextReveal as="h1" immediate className="pd-hero__title">
+            {project.name}
+          </TextReveal>
           <p className="pd-hero__sub">{project.subtitle}</p>
 
           <div className="pd-hero__actions">
@@ -100,13 +104,14 @@ export default function ProjectDetailPage() {
           </div>
         </header>
 
-        <div className="pd-cover">
-          <img
-            src={project.coverImage}
-            alt={`${project.name} showcase`}
-            fetchPriority="high"
-          />
-        </div>
+        <ParallaxImage
+          src={project.coverImage}
+          alt={`${project.name} showcase`}
+          fetchPriority="high"
+          loading="eager"
+          shift={6}
+          className="pd-cover"
+        />
 
         <div className="pd-sections">
           <section className="pd-section">

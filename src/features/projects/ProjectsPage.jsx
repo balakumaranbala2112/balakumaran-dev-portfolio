@@ -8,9 +8,13 @@ import {
 } from "react-icons/fa6";
 import {
   publishedProjects,
+  featuredProjects,
   getProjectCategories,
 } from "@/content/projects";
-import { Badge, Button } from "@/components/ui";
+import { Button } from "@/components/ui";
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
+import { TextReveal } from "@/components/motion/TextReveal";
+import { ProjectRevealGroup } from "@/components/motion/ProjectRevealGroup";
 import { SEO } from "@/components/common/SEO";
 import "./Projects.css";
 
@@ -55,6 +59,10 @@ export default function ProjectsPage() {
     safePage * PROJECTS_PER_PAGE
   );
 
+  const primaryFeatured = featuredProjects[0];
+  const showFeaturedBanner =
+    Boolean(primaryFeatured) && !query && category === "All" && safePage === 1;
+
   const handlePageChange = (page) => {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -70,8 +78,9 @@ export default function ProjectsPage() {
       <div className="container">
         <header className="pj-header">
           <div>
-            <span className="pj-header__kicker">Engineering Archive</span>
-            <h1 className="pj-header__title">Projects</h1>
+            <TextReveal as="h1" immediate className="pj-header__title">
+              Projects
+            </TextReveal>
             <p className="pj-header__sub">
               Case studies covering system architecture, API security, and
               full-stack implementation details.
@@ -81,6 +90,72 @@ export default function ProjectsPage() {
             {filtered.length} of {publishedProjects.length} projects
           </span>
         </header>
+
+        {showFeaturedBanner && (
+          <section className="pj-featured" aria-label="Featured project">
+            <Link
+              to={`/projects/${primaryFeatured.slug}`}
+              className="pj-featured__media"
+              aria-label={`View ${primaryFeatured.name} case study`}
+            >
+              <ParallaxImage
+                src={primaryFeatured.coverImage}
+                alt={`${primaryFeatured.name} screenshot`}
+                loading="eager"
+                shift={6}
+              />
+            </Link>
+
+            <div>
+              <div className="pj-featured__meta">
+                <span>Featured Case Study</span>
+                <span>{primaryFeatured.category}</span>
+              </div>
+              <h2 className="pj-featured__title">
+                <Link to={`/projects/${primaryFeatured.slug}`}>
+                  {primaryFeatured.name}
+                </Link>
+              </h2>
+              <p className="pj-featured__desc">{primaryFeatured.subtitle}</p>
+              <div className="pj-featured__details">
+                <span>Role: {primaryFeatured.role}</span>
+                <span>Timeline: {primaryFeatured.period}</span>
+              </div>
+              <div className="pj-featured__stack">
+                {primaryFeatured.stack.join(" · ")}
+              </div>
+              <div className="pj-featured__actions">
+                <Button
+                  to={`/projects/${primaryFeatured.slug}`}
+                  variant="primary"
+                  size="md"
+                >
+                  Read Case Study <FaArrowRight aria-hidden="true" />
+                </Button>
+                {primaryFeatured.repoUrl && (
+                  <a
+                    href={primaryFeatured.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ed-link ed-link--muted"
+                  >
+                    <FaGithub aria-hidden="true" /> GitHub
+                  </a>
+                )}
+                {primaryFeatured.liveUrl && (
+                  <a
+                    href={primaryFeatured.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ed-link ed-link--muted"
+                  >
+                    Live Demo <FaArrowUpRightFromSquare aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
 
         <div className="pj-toolbar">
           <div className="ui-search">
@@ -98,7 +173,11 @@ export default function ProjectsPage() {
             />
           </div>
 
-          <div className="ui-filter-pills" role="group" aria-label="Filter by category">
+          <div
+            className="ui-filter-pills"
+            role="group"
+            aria-label="Filter by category"
+          >
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -119,9 +198,8 @@ export default function ProjectsPage() {
             style={{
               padding: "var(--space-12)",
               textAlign: "center",
-              border: "1px solid var(--border)",
-              borderRadius: "var(--radius-md)",
               backgroundColor: "var(--surface)",
+              borderRadius: "var(--radius-sm)",
             }}
           >
             <p>No projects match the current search or filter.</p>
@@ -138,78 +216,84 @@ export default function ProjectsPage() {
           </div>
         ) : (
           <>
-            <div className="pj-grid">
-              {paginated.map((project) => (
-                <article key={project.slug} className="project-card">
-                  <Link
-                    to={`/projects/${project.slug}`}
-                    className="project-card__media"
-                    aria-label={`View ${project.name} case study`}
+            <ProjectRevealGroup className="pj-archive-list">
+              {paginated.map((project, idx) => {
+                const indexNum = String(
+                  (safePage - 1) * PROJECTS_PER_PAGE + idx + 1
+                ).padStart(2, "0");
+
+                return (
+                  <article
+                    key={project.slug}
+                    className="pj-entry js-reveal-item"
                   >
-                    <img
-                      src={project.coverImage}
-                      alt={`${project.name} preview`}
-                      loading="lazy"
-                    />
-                  </Link>
+                    <span className="pj-entry__num tabular-nums">
+                      {indexNum}
+                    </span>
 
-                  <div className="project-card__body">
-                    <div>
-                      <div className="project-card__meta">
-                        <Badge variant={project.featured ? "accent" : "default"}>
-                          {project.category}
-                        </Badge>
-                        <span>{project.period}</span>
+                    <Link
+                      to={`/projects/${project.slug}`}
+                      className="pj-entry__thumb"
+                      aria-label={`View ${project.name} case study`}
+                    >
+                      <img
+                        src={project.coverImage}
+                        alt={`${project.name} thumbnail`}
+                        loading="lazy"
+                      />
+                    </Link>
+
+                    <div className="pj-entry__main">
+                      <div className="pj-entry__title-row">
+                        <h2 className="pj-entry__title">
+                          <Link to={`/projects/${project.slug}`}>
+                            {project.name}
+                          </Link>
+                        </h2>
+                        <span className="pj-entry__cat">
+                          {project.category} · {project.period}
+                        </span>
                       </div>
-                      <h2 className="project-card__title">
-                        <Link to={`/projects/${project.slug}`}>
-                          {project.name}
-                        </Link>
-                      </h2>
-                      <p className="project-card__desc">{project.subtitle}</p>
+                      <p className="pj-entry__desc">{project.subtitle}</p>
+                      <div className="pj-entry__stack">
+                        {project.stack.slice(0, 6).join(" · ")}
+                      </div>
                     </div>
 
-                    <div className="project-card__stack">
-                      {project.stack.slice(0, 5).map((tech) => (
-                        <Badge key={tech}>{tech}</Badge>
-                      ))}
-                    </div>
-
-                    <div className="project-card__links">
-                      <Button
+                    <div className="pj-entry__links">
+                      <Link
                         to={`/projects/${project.slug}`}
-                        variant="secondary"
-                        size="sm"
+                        className="ed-link"
                       >
                         Case Study <FaArrowRight aria-hidden="true" />
-                      </Button>
+                      </Link>
                       {project.repoUrl && (
-                        <Button
+                        <a
                           href={project.repoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          variant="ghost"
-                          size="sm"
+                          className="ed-link ed-link--muted"
+                          aria-label={`${project.name} GitHub repository`}
                         >
-                          <FaGithub aria-hidden="true" /> GitHub
-                        </Button>
+                          <FaGithub aria-hidden="true" />
+                        </a>
                       )}
                       {project.liveUrl && (
-                        <Button
+                        <a
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          variant="ghost"
-                          size="sm"
+                          className="ed-link ed-link--muted"
+                          aria-label={`${project.name} live demo`}
                         >
-                          Live Demo <FaArrowUpRightFromSquare aria-hidden="true" />
-                        </Button>
+                          <FaArrowUpRightFromSquare aria-hidden="true" />
+                        </a>
                       )}
                     </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+                  </article>
+                );
+              })}
+            </ProjectRevealGroup>
 
             {totalPages > 1 && (
               <nav className="pj-pagination" aria-label="Projects pagination">

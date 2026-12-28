@@ -2,6 +2,8 @@ import portraitImg from "@/assets/images/profile/profile-about.webp";
 import { PROFILE } from "@/data/profile";
 import { Button, SectionHeader } from "@/components/ui";
 import { SkillGrid } from "@/components/common/SkillGrid";
+import { ScrollTextHighlight } from "@/components/motion/ScrollTextHighlight";
+import { TextReveal } from "@/components/motion/TextReveal";
 import { SEO } from "@/components/common/SEO";
 import "./About.css";
 
@@ -14,9 +16,9 @@ export default function AboutPage() {
         <section className="about-hero">
           <div>
             <span className="about-hero__kicker">About Me</span>
-            <h1 className="about-hero__title">
+            <TextReveal as="h1" immediate className="about-hero__title">
               Engineering reliable full-stack systems from database to UI.
-            </h1>
+            </TextReveal>
             <p className="about-hero__lead">{PROFILE.bio}</p>
             <p style={{ maxWidth: "58ch", marginBottom: "var(--space-6)" }}>
               I enjoy taking a problem from schema modeling and API security all the way
@@ -46,10 +48,12 @@ export default function AboutPage() {
         </section>
 
         <section className="about-block" aria-label="Career direction">
-          <span className="about-hero__kicker">Career Direction</span>
           <p className="about-statement">
-            Looking to join an engineering team where I can contribute to production
-            React frontends, Node.js services, and real-time backend systems.
+            <ScrollTextHighlight>
+              Looking to join an engineering team where I can contribute to
+              production React frontends, Node.js services, and real-time
+              backend systems.
+            </ScrollTextHighlight>
           </p>
         </section>
 

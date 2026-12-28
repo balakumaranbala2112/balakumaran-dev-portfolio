@@ -139,8 +139,35 @@ export function Navbar() {
               </ul>
             </div>
 
-            <div style={{ fontSize: "var(--text-xs)", color: "var(--muted)" }}>
-              {PROFILE.email}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "var(--space-3)",
+                paddingTop: "var(--space-4)",
+                borderTop: "1px solid var(--border)",
+              }}
+            >
+              <span style={{ fontSize: "var(--text-xs)", color: "var(--muted)" }}>
+                {theme === "dark" ? "Dark theme" : "Light theme"}
+              </span>
+              <button
+                type="button"
+                className="site-nav__icon-btn"
+                onClick={toggleTheme}
+                aria-label={
+                  theme === "dark"
+                    ? "Switch to light theme"
+                    : "Switch to dark theme"
+                }
+              >
+                {theme === "dark" ? (
+                  <FaSun aria-hidden="true" />
+                ) : (
+                  <FaMoon aria-hidden="true" />
+                )}
+              </button>
             </div>
           </aside>
         </>

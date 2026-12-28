@@ -11,7 +11,11 @@ import portraitImg from "@/assets/images/profile/profile-about.webp";
 import { PROFILE } from "@/data/profile";
 import { featuredProjects } from "@/content/projects";
 import { publishedArticles } from "@/content/articles";
-import { Badge, Button, SectionHeader } from "@/components/ui";
+import { Button } from "@/components/ui";
+import { ParallaxImage } from "@/components/motion/ParallaxImage";
+import { TextReveal } from "@/components/motion/TextReveal";
+import { ScrollTextHighlight } from "@/components/motion/ScrollTextHighlight";
+import { ProjectRevealGroup } from "@/components/motion/ProjectRevealGroup";
 import { GitHubActivity } from "@/features/github/GitHubActivity";
 import { SEO } from "@/components/common/SEO";
 import "./Home.css";
@@ -22,8 +26,16 @@ const SOCIAL_ICONS = {
   email: <FaEnvelope aria-hidden="true" />,
 };
 
+function formatDate(iso) {
+  return new Date(iso).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 export default function HomePage() {
-  const latestArticles = publishedArticles.slice(0, 2);
+  const latestArticles = publishedArticles.slice(0, 3);
 
   return (
     <main id="main-content">
@@ -42,13 +54,15 @@ export default function HomePage() {
                 <span>{PROFILE.availability.status}</span>
               </div>
 
-              <h1 className="home-hero__title">
+              <TextReveal as="h1" immediate className="home-hero__title">
                 {PROFILE.name}
                 <br />
                 Full-Stack Engineer.
-              </h1>
+              </TextReveal>
 
-              <p className="home-hero__lead">{PROFILE.bio}</p>
+              <TextReveal as="p" immediate delay={0.08} className="home-hero__lead">
+                {PROFILE.bio}
+              </TextReveal>
 
               <div className="home-hero__actions">
                 <Button to="/projects" variant="primary" size="lg">
@@ -90,15 +104,17 @@ export default function HomePage() {
             </div>
 
             <div>
-              <div className="home-hero__portrait">
-                <img
-                  src={portraitImg}
-                  alt="Balakumaran K portrait"
-                  width="480"
-                  height="600"
-                  fetchPriority="high"
-                />
-              </div>
+              <ParallaxImage
+                src={portraitImg}
+                alt="Balakumaran K portrait"
+                width="480"
+                height="600"
+                fetchPriority="high"
+                loading="eager"
+                shift={7}
+                objectPosition="center top"
+                className="home-hero__portrait-frame"
+              />
               <div className="home-hero__caption">
                 <span>MERN · WebSockets · REST APIs</span>
                 <span>B.E. CSE (2021–2025)</span>
@@ -108,14 +124,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. Short Introduction */}
+      {/* 2. Short Introduction with Scroll-Linked Highlight */}
       <section className="home-intro" aria-label="Introduction">
         <div className="container">
           <div className="home-intro__inner">
-            <span className="home-intro__kicker">Engineering Approach</span>
             <p className="home-intro__statement">
-              I build scalable and maintainable web applications where clean API
-              contracts, predictable state, and real-world security come first.
+              <ScrollTextHighlight>
+                I build scalable and maintainable web applications where clean API
+                contracts, predictable state, and real-world security come first.
+              </ScrollTextHighlight>
             </p>
             <p className="home-intro__sub">
               Every project is structured around clear data ownership—database-persisted
@@ -129,89 +146,86 @@ export default function HomePage() {
       {/* 3. Featured Projects */}
       <section className="section" aria-label="Featured projects">
         <div className="container">
-          <SectionHeader
-            kicker="Selected Work"
-            title="Featured Projects"
-            subtitle="Full-stack applications and real-time systems built with React, Node.js, Express, MongoDB, and Python."
-            action={
-              <Button to="/projects" variant="secondary">
-                All Projects <FaArrowRight aria-hidden="true" />
-              </Button>
-            }
-          />
+          <div className="ed-head">
+            <div>
+              <TextReveal as="h2" className="ed-head__title">
+                Selected Work
+              </TextReveal>
+              <p className="ed-head__sub">
+                Full-stack applications and real-time systems built with React,
+                Node.js, Express, MongoDB, and Python.
+              </p>
+            </div>
+            <Button to="/projects" variant="secondary">
+              All Projects <FaArrowRight aria-hidden="true" />
+            </Button>
+          </div>
 
-          <div className="featured-projects-grid">
-            {featuredProjects.map((project) => (
-              <article key={project.slug} className="featured-project-card">
+          <ProjectRevealGroup className="featured-list">
+            {featuredProjects.map((project, idx) => (
+              <article
+                key={project.slug}
+                className="featured-row js-reveal-item"
+              >
                 <Link
                   to={`/projects/${project.slug}`}
-                  className="featured-project-card__media"
+                  className="featured-row__media"
                   aria-label={`View ${project.name} case study`}
                 >
-                  <img
+                  <ParallaxImage
                     src={project.coverImage}
                     alt={`${project.name} preview`}
-                    loading="lazy"
+                    shift={6}
                   />
                 </Link>
 
-                <div className="featured-project-card__body">
-                  <div>
-                    <div className="featured-project-card__meta">
-                      <Badge variant="accent">{project.category}</Badge>
-                      <span>{project.period}</span>
-                    </div>
-                    <h3 className="featured-project-card__title">
-                      <Link to={`/projects/${project.slug}`}>
-                        {project.name}
-                      </Link>
-                    </h3>
-                    <p className="featured-project-card__desc">
-                      {project.subtitle}
-                    </p>
+                <div className="featured-row__content">
+                  <div className="featured-row__meta">
+                    <span>{String(idx + 1).padStart(2, "0")}</span>
+                    <span>{project.category}</span>
+                    <span>{project.period}</span>
                   </div>
 
-                  <div className="featured-project-card__stack">
-                    {project.stack.slice(0, 5).map((tech) => (
-                      <Badge key={tech}>{tech}</Badge>
-                    ))}
+                  <h3 className="featured-row__title">
+                    <Link to={`/projects/${project.slug}`}>{project.name}</Link>
+                  </h3>
+
+                  <p className="featured-row__desc">{project.subtitle}</p>
+
+                  <div className="featured-row__stack">
+                    {project.stack.slice(0, 6).join(" · ")}
                   </div>
 
-                  <div className="featured-project-card__links">
-                    <Button
-                      to={`/projects/${project.slug}`}
-                      variant="secondary"
-                      size="sm"
-                    >
-                      Case Study <FaArrowRight aria-hidden="true" />
-                    </Button>
+                  <div className="featured-row__actions">
+                    <Link to={`/projects/${project.slug}`} className="ed-link">
+                      Read Case Study <FaArrowRight aria-hidden="true" />
+                    </Link>
                     {project.repoUrl && (
-                      <Button
+                      <a
                         href={project.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        variant="ghost"
-                        size="sm"
+                        className="ed-link ed-link--muted"
                       >
                         <FaGithub aria-hidden="true" /> GitHub
-                      </Button>
+                      </a>
                     )}
                     {project.liveUrl && (
-                      <Button
+                      <a
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        variant="ghost"
-                        size="sm"
+                        className="ed-link ed-link--muted"
                       >
-                        Live Demo <FaArrowUpRightFromSquare aria-hidden="true" />
-                      </Button>
+                        Live Demo{" "}
+                        <FaArrowUpRightFromSquare aria-hidden="true" />
+                      </a>
                     )}
                   </div>
                 </div>
               </article>
             ))}
-          </div>
+          </ProjectRevealGroup>
         </div>
       </section>
 
@@ -222,35 +236,40 @@ export default function HomePage() {
       {latestArticles.length > 0 && (
         <section className="section" aria-label="Latest technical articles">
           <div className="container">
-            <SectionHeader
-              kicker="Technical Writing"
-              title="Latest Articles"
-              subtitle="Notes on browser internals, Node.js runtime behavior, and web engineering."
-              action={
-                <Button to="/articles" variant="secondary">
-                  All Articles <FaArrowRight aria-hidden="true" />
-                </Button>
-              }
-            />
+            <div className="ed-head">
+              <div>
+                <TextReveal as="h2" className="ed-head__title">
+                  Technical Writing
+                </TextReveal>
+                <p className="ed-head__sub">
+                  Notes on browser internals, Node.js runtime behavior, and web
+                  engineering.
+                </p>
+              </div>
+              <Button to="/articles" variant="secondary">
+                All Articles <FaArrowRight aria-hidden="true" />
+              </Button>
+            </div>
 
-            <div className="home-articles-grid">
+            <div className="home-articles-list">
               {latestArticles.map((article) => (
                 <Link
                   key={article.slug}
                   to={`/articles/${article.slug}`}
-                  className="home-article-card"
+                  className="home-article-row"
                 >
-                  <div className="home-article-card__meta">
-                    <span>{article.category}</span>
-                    <span>{article.readingTime} min read</span>
+                  <span className="home-article-row__date">
+                    {formatDate(article.publishedAt)}
+                  </span>
+                  <div>
+                    <h3 className="home-article-row__title">{article.title}</h3>
+                    <p className="home-article-row__desc">
+                      {article.description}
+                    </p>
                   </div>
-                  <h3 className="home-article-card__title">{article.title}</h3>
-                  <p className="home-article-card__desc">{article.description}</p>
-                  <div className="home-article-card__tags">
-                    {article.tags.slice(0, 3).map((tag) => (
-                      <Badge key={tag}>#{tag}</Badge>
-                    ))}
-                  </div>
+                  <span className="home-article-row__meta">
+                    {article.category} · {article.readingTime} min
+                  </span>
                 </Link>
               ))}
             </div>
@@ -259,13 +278,13 @@ export default function HomePage() {
       )}
 
       {/* 6. Contact Section */}
-      <section className="section" aria-label="Contact call to action">
+      <section className="home-cta" aria-label="Contact call to action">
         <div className="container">
-          <div className="home-cta__box">
+          <div className="home-cta__inner">
             <div>
-              <h2 className="home-cta__title">
-                Open to full-stack &amp; backend roles.
-              </h2>
+              <TextReveal as="h2" className="home-cta__title">
+                Open to full-stack &amp; backend engineering roles.
+              </TextReveal>
               <p className="home-cta__desc">
                 {PROFILE.availability.note} Reach out via the contact form or
                 email me directly at {PROFILE.email}.
@@ -275,7 +294,11 @@ export default function HomePage() {
               <Button to="/contact" variant="primary" size="lg">
                 Get in Touch <FaArrowRight aria-hidden="true" />
               </Button>
-              <Button href={`mailto:${PROFILE.email}`} variant="secondary" size="lg">
+              <Button
+                href={`mailto:${PROFILE.email}`}
+                variant="secondary"
+                size="lg"
+              >
                 Email Directly
               </Button>
             </div>
